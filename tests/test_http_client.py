@@ -43,3 +43,15 @@ def test_api_request_refreshes_when_token_is_dict():
     resp = c.request("GET", "/me", api=True)
 
     assert resp["headers"].get("Authorization") == "Bearer fresh-token"
+
+
+def test_api_request_does_not_set_auth_header_when_token_is_dict_without_fix():
+    c = Client()
+    
+    c.oauth2_token = {"access_token": "stale", "expires_at": 0}
+
+    resp = c.request("GET", "/me", api=True)
+
+    assert resp["headers"].get("Authorization") == "Bearer fresh-token"
+    
+    assert isinstance(c.oauth2_token, OAuth2Token)
